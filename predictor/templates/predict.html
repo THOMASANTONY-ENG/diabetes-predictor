@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diabetes Prediction</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f8f9fa;
+font-family:Arial, Helvetica, sans-serif;
+display:flex;
+flex-direction:column;
+min-height:100vh;
+}
+
+.main-container{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.prediction-container{
+width:100%;
+max-width:450px;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 6px 20px rgba(0,0,0,0.15);
+}
+
+.error-text{
+color:red;
+font-size:0.85rem;
+margin-top:4px;
+}
+
+footer{
+background:#212529;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+<div class="container">
+
+<a class="navbar-brand" href="#">🩺 Diabetes AI</a>
+
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+<span class="navbar-toggler-icon"></span>
+</button>
+
+<div class="collapse navbar-collapse" id="navbarNav">
+
+<ul class="navbar-nav ms-auto">
+
+
+</ul>
+
+</div>
+
+</div>
+
+</nav>
+
+
+<!-- MAIN CONTENT -->
+
+<div class="container main-container">
+
+<div class="prediction-container">
+
+<h2 class="text-center mb-2">🩺 Diabetes Risk Prediction</h2>
+<p class="text-center text-muted mb-4">Enter your health parameters</p>
+
+<form method="POST" novalidate>
+
+{% csrf_token %}
+
+<!-- Pregnancies -->
+
+<div class="mb-3">
+
+<label class="form-label">Pregnancies</label>
+
+<input type="number"
+name="Pregnancies"
+class="form-control"
+placeholder="Example: 2"
+min="0"
+max="20"
+step="1"
+required>
+
+<div id="pregError" class="error-text"></div>
+
+</div>
+
+
+<!-- Glucose -->
+
+<div class="mb-3">
+
+<label class="form-label">Glucose (mg/dL)</label>
+
+<input type="number"
+name="Glucose"
+class="form-control"
+placeholder="Example: 120"
+min="40"
+max="300"
+step="1"
+required>
+
+<div id="glucoseError" class="error-text"></div>
+
+</div>
+
+
+<!-- Blood Pressure -->
+
+<div class="mb-3">
+
+<label class="form-label">Blood Pressure (mmHg)</label>
+
+<input type="number"
+name="BloodPressure"
+class="form-control"
+placeholder="Example: 80"
+min="40"
+max="200"
+step="1"
+required>
+
+<div id="bpError" class="error-text"></div>
+
+</div>
+
+
+<!-- Skin Thickness -->
+
+<div class="mb-3">
+
+<label class="form-label">Skin Thickness</label>
+
+<input type="number"
+name="SkinThickness"
+class="form-control"
+placeholder="Example: 20"
+min="10"
+max="100"
+step="1"
+required>
+
+<div id="skinError" class="error-text"></div>
+
+</div>
+
+
+<!-- Insulin -->
+
+<div class="mb-3">
+
+<label class="form-label">Insulin</label>
+
+<input type="number"
+name="Insulin"
+class="form-control"
+placeholder="Example: 85"
+min="15"
+max="900"
+step="1"
+required>
+
+<div id="insulinError" class="error-text"></div>
+
+</div>
+
+
+<!-- BMI -->
+
+<div class="mb-3">
+
+<label class="form-label">BMI (kg/m²)</label>
+
+<input type="number"
+name="BMI"
+class="form-control"
+placeholder="Example: 24.5"
+min="15"
+max="70"
+step="any"
+required>
+
+<div id="bmiError" class="error-text"></div>
+
+</div>
+
+
+<!-- Diabetes Pedigree -->
+
+<div class="mb-3">
+
+<label class="form-label">Diabetes Pedigree Function</label>
+
+<input type="number"
+name="DiabetesPedigreeFunction"
+class="form-control"
+placeholder="Example: 0.52"
+min="0"
+max="3"
+step="any"
+required>
+
+<div id="dpfError" class="error-text"></div>
+
+</div>
+
+
+<!-- Age -->
+
+<div class="mb-3">
+
+<label class="form-label">Age</label>
+
+<input type="number"
+name="Age"
+class="form-control"
+placeholder="Example: 35"
+min="10"
+max="120"
+step="1"
+required>
+
+<div id="ageError" class="error-text"></div>
+
+</div>
+
+
+<button id="predictBtn" type="submit" class="btn btn-primary w-100">
+Predict
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+<p class="mb-0">
+© 2026 Diabetes Prediction System | Powered by Machine Learning
+</p>
+
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+
+document.querySelector("form").addEventListener("submit", function(e){
+
+let valid = true
+
+function setError(id,msg){
+document.getElementById(id).innerText = msg
+if(msg !== "") valid = false
+}
+
+setError("pregError","")
+setError("glucoseError","")
+setError("bpError","")
+setError("skinError","")
+setError("insulinError","")
+setError("bmiError","")
+setError("dpfError","")
+setError("ageError","")
+
+let preg = parseFloat(document.querySelector('[name="Pregnancies"]').value)
+let glucose = parseFloat(document.querySelector('[name="Glucose"]').value)
+let bp = parseFloat(document.querySelector('[name="BloodPressure"]').value)
+let skin = parseFloat(document.querySelector('[name="SkinThickness"]').value)
+let insulin = parseFloat(document.querySelector('[name="Insulin"]').value)
+let bmi = parseFloat(document.querySelector('[name="BMI"]').value)
+let dpf = parseFloat(document.querySelector('[name="DiabetesPedigreeFunction"]').value)
+let age = parseFloat(document.querySelector('[name="Age"]').value)
+
+if(preg < 0 || preg > 20){
+setError("pregError","Pregnancies must be between 0 and 20")
+}
+
+if(glucose < 40 || glucose > 300){
+setError("glucoseError","Glucose must be between 40–300")
+}
+
+if(bp < 40 || bp > 200){
+setError("bpError","Blood pressure must be 40–200")
+}
+
+if(skin < 10 || skin > 100){
+setError("skinError","Skin thickness must be 10–100")
+}
+
+if(insulin < 15 || insulin > 900){
+setError("insulinError","Insulin must be 15–900")
+}
+
+if(bmi < 15 || bmi > 70){
+setError("bmiError","BMI must be 15–70")
+}
+
+if(dpf < 0 || dpf > 3){
+setError("dpfError","DPF must be between 0–3")
+}
+
+if(age < 10 || age > 120){
+setError("ageError","Age must be 10–120")
+}
+
+if(!valid){
+e.preventDefault()
+return
+}
+
+document.getElementById("predictBtn").innerText="Predicting..."
+document.getElementById("predictBtn").disabled=true
+
+})
+
+</script>
+
+</body>
+</html>
